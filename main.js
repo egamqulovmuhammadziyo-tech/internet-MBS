@@ -2,6 +2,8 @@ class InternetSpeedTest {
   constructor() {
     this.startBtn = document.getElementById("startBtn");
     this.resetBtn = document.getElementById("resetBtn");
+    // yangi yuklab olish tugmasi
+    this.downloadBtn = document.getElementById("downloadBtn");
     this.downloadSpeedEl = document.getElementById("downloadSpeed");
     this.uploadSpeedEl = document.getElementById("uploadSpeed");
     this.pingTimeEl = document.getElementById("pingTime");
@@ -40,6 +42,9 @@ class InternetSpeedTest {
   initEventListeners() {
     this.startBtn.addEventListener("click", () => this.startTest());
     this.resetBtn.addEventListener("click", () => this.reset());
+    if (this.downloadBtn) {
+      this.downloadBtn.addEventListener("click", () => this.downloadResults());
+    }
   }
 
   async startTest() {
@@ -86,6 +91,11 @@ class InternetSpeedTest {
         uploadSpeed,
         wifiSignal,
       };
+
+      // yakuniy holatda yuklab olish tugmasini yoq
+      if (this.downloadBtn) {
+        this.downloadBtn.disabled = false;
+      }
 
       // Test yakunlandi
       this.progress.style.width = "100%";
@@ -229,7 +239,32 @@ class InternetSpeedTest {
 
     // Ma'lumotlarni xavfsiz o'chirib yuborish
     this.testData = null;
+    if (this.downloadBtn) {
+      this.downloadBtn.disabled = true;
+    }
     console.log("✅ Bugungi test ma'lumotlari o'chirib yuborildi");
+  }
+
+  downloadResults() {
+    if (!this.testData) {
+      alert("Avval test o'tkazing, keyin yuklab oling.");
+      return;
+    }
+    const { timestamp, ping, downloadSpeed, uploadSpeed, wifiSignal } =
+      this.testData;
+    const text =
+      `Test vaqt: ${new Date(timestamp).toLocaleString()}\n` +
+      `Ping: ${ping} ms\n` +
+      `Yuklab olish: ${downloadSpeed.toFixed(2)} Mbps\n` +
+      `Yuklash: ${uploadSpeed.toFixed(2)} Mbps\n` +
+      `WiFi shovqi: ${wifiSignal} dBm\n`;
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "speedtest-results.txt";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   clearAllData() {

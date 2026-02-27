@@ -42,10 +42,20 @@
         <div class="security-badge">🔒 Xavfsiz va Shifrlangan</div>
       </div>
 
+      <!-- Doimiy yuklab olish tugmasi -->
+      <div class="app-install-container">
+        <button id="appInstallBtn" class="btn btn-install">
+          📥 Ilovani Yuklab Olish
+        </button>
+      </div>
+
       <div class="test-card">
         <button id="startBtn" class="btn btn-start">Testni Boshlash</button>
         <button id="resetBtn" class="btn btn-reset" disabled>
           Yana Sinab Ko'rish
+        </button>
+        <button id="downloadBtn" class="btn btn-download" disabled>
+          ⬇️ Natijani Yuklab Olish
         </button>
       </div>
 
@@ -108,11 +118,32 @@
       const installPrompt = document.getElementById("installPrompt");
       const installBtn = document.getElementById("installBtn");
       const dismissBtn = document.getElementById("dismissBtn");
+      const appInstallBtn = document.getElementById("appInstallBtn");
+      // platform detection for mobile
+      const isAndroid = /Android/.test(navigator.userAgent);
+      const isIOS =
+        /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (appInstallBtn) {
+        // set platform-specific label
+        if (isAndroid) {
+          appInstallBtn.textContent = "🤖 Android uchun – Ilovani Yuklab Olish";
+        } else if (isIOS) {
+          appInstallBtn.textContent = "🍎 iOS uchun – Ilovani Yuklab Olish";
+        } else {
+          appInstallBtn.textContent = "📥 Ilovani Yuklab Olish";
+        }
+        // always show the button; it serves as guidance even on desktop
+        appInstallBtn.style.display = "inline-block";
+      }
 
       window.addEventListener("beforeinstallprompt", (e) => {
+        console.log("beforeinstallprompt event fired", e);
         e.preventDefault();
         deferredPrompt = e;
         installPrompt.style.display = "block";
+        if (appInstallBtn) {
+          appInstallBtn.style.display = "inline-block";
+        }
       });
 
       installBtn.addEventListener("click", async () => {
@@ -129,10 +160,41 @@
         installPrompt.style.display = "none";
       });
 
+      if (appInstallBtn) {
+        appInstallBtn.addEventListener("click", async () => {
+          console.log("appInstallBtn clicked, deferredPrompt=", deferredPrompt);
+          if (deferredPrompt) {
+            // browser supports the prompt and it has been deferred
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to the install prompt: ${outcome}`);
+            deferredPrompt = null;
+            appInstallBtn.style.display = "none";
+          } else if (isIOS) {
+            // give iOS-specific instructions
+            alert(
+              'Safari menyusidagi "Ekranga qo\'shish" (Share→Add to Home Screen) menyusidan foydalaning.',
+            );
+          } else {
+            // desktop or unsupported browser -- explain causing factors
+            let msg =
+              "Sizning brauzeringiz PWA o'rnatilishini qo'llab-quvvatlamasligi mumkin.";
+            msg +=
+              "\nIltimos HTTPS orqali kirganingizni va sahifani yangilaganingizni tekshiring.";
+            msg +=
+              "\nChrome, Edge yoki Firefox kabi zamonaviy mobil/desktop brauzerlar o'rnatishga ruxsat beradi.";
+            alert(msg);
+          }
+        });
+      }
+
       // App already installed
       window.addEventListener("appinstalled", () => {
         console.log("✅ PWA ilova o'rnatildi!");
         installPrompt.style.display = "none";
+        if (appInstallBtn) {
+          appInstallBtn.style.display = "none";
+        }
       });
     </script>
   </body>

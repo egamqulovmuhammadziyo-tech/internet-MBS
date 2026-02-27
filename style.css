@@ -302,6 +302,24 @@ h1 {
   flex-wrap: wrap;
 }
 
+/* make each button flex-grow so they appear uniform in width */
+.test-card .btn {
+  flex: 1 1 120px; /* allow shrink/grow with a sensible base */
+  min-width: 120px;
+  max-width: 240px;
+}
+
+@media (max-width: 600px) {
+  .test-card {
+    flex-direction: column;
+    gap: clamp(8px, 4vw, 12px);
+  }
+  .test-card .btn {
+    max-width: none;
+    width: 100%;
+  }
+}
+
 .btn {
   padding: clamp(12px, 3vw, 15px) clamp(25px, 6vw, 40px);
   font-size: clamp(14px, 3.5vw, 17px);
@@ -357,10 +375,18 @@ h1 {
   transform: translateY(-2px);
 }
 
-.btn-start:disabled {
-  opacity: 0.4;
+.btn-start:disabled,
+.btn-reset:disabled,
+.btn-download:disabled,
+.btn-install:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
   transform: scale(0.98);
+}
+
+/* ensure disabled buttons lose box-shadow for clarity */
+.btn:disabled {
+  box-shadow: none;
 }
 
 .btn-reset {
@@ -381,6 +407,26 @@ h1 {
   opacity: 0.4;
   cursor: not-allowed;
   transform: scale(0.98);
+}
+
+/* Download result button */
+.btn-download {
+  background: linear-gradient(135deg, #ff9a00 0%, #ff6a00 100%);
+  color: white;
+}
+
+.btn-download:hover:not(:disabled) {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px rgba(255, 106, 0, 0.5);
+}
+
+.btn-download:active:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-download:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .results {
@@ -682,6 +728,12 @@ h1 {
   color: white;
   text-align: center;
   animation: slideUp 0.5s ease-out;
+}
+
+/* persistent install button container */
+.app-install-container {
+  margin: clamp(15px, 4vw, 25px) 0;
+  text-align: center;
 }
 
 .install-prompt p {
