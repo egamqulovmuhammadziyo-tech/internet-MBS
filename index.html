@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src 'self' https://www.google.com https://httpbin.org"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Xavfsiz va tez internet ulanishingizning tezligini o'lchash ilova"
+    />
+    <meta name="theme-color" content="#667eea" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Speed Test" />
+    <link rel="manifest" href="./manifest.json" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='50%' font-size='100' fill='white' text-anchor='middle' dy='.3em' font-family='Arial'>⚡</text></svg>"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%23667eea' width='180' height='180' rx='45'/><text x='50%' y='50%' font-size='90' fill='white' text-anchor='middle' dy='.3em' font-family='Arial'>⚡</text></svg>"
+    />
+    <title>Internet Tezligini O'lchash - Xavfsiz Test</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>🌐 Internet Tezligini O'lchash</h1>
+      <div class="info">
+        <p>Internet ulanishingizning tezligini sinab ko'ring</p>
+        <div class="security-badge">🔒 Xavfsiz va Shifrlangan</div>
+      </div>
+
+      <div class="test-card">
+        <button id="startBtn" class="btn btn-start">Testni Boshlash</button>
+        <button id="resetBtn" class="btn btn-reset" disabled>
+          Yana Sinab Ko'rish
+        </button>
+      </div>
+
+      <div class="results" id="results">
+        <div class="result-item">
+          <div class="result-label">⬇️ Yuklab Olish Tezligi</div>
+          <div class="result-value" id="downloadSpeed">-- Mbps</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">⬆️ Yuklash Tezligi</div>
+          <div class="result-value" id="uploadSpeed">-- Mbps</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">⏱️ Ping Vaqti</div>
+          <div class="result-value" id="pingTime">-- ms</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">📶 WiFi Shovqi</div>
+          <div class="result-value" id="wifiSignal">-- dBm</div>
+        </div>
+      </div>
+
+      <div id="progressBar" class="progress-bar">
+        <div id="progress" class="progress"></div>
+      </div>
+      <p id="statusText" class="status"></p>
+
+      <div class="privacy-notice">
+        <p>
+          ℹ️ <strong>Xavfsizlik:</strong> Sizning ma'lumotlaringiz faqat
+          brauzerdagina saqlanadi. Hechqanday shaxsiy ma'lumot saqlatirilmaydi.
+        </p>
+      </div>
+
+      <div class="install-prompt" id="installPrompt" style="display: none">
+        <p>📱 Ilovani telefoningizga o'rnating!</p>
+        <button id="installBtn" class="btn btn-install">O'rnating</button>
+        <button id="dismissBtn" class="btn btn-dismiss">Bekor qil</button>
+      </div>
+    </div>
+
+    <script src="./main.js"></script>
+    <script>
+      // Service Worker ro'yxatdan o'tkazish
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then((registration) => {
+              console.log("✅ Service Worker ro'yxatdan o'tdi:", registration);
+            })
+            .catch((error) => {
+              console.log("⚠️ Service Worker xatosi:", error);
+            });
+        });
+      }
+
+      // PWA install prompt
+      let deferredPrompt;
+      const installPrompt = document.getElementById("installPrompt");
+      const installBtn = document.getElementById("installBtn");
+      const dismissBtn = document.getElementById("dismissBtn");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installPrompt.style.display = "block";
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          console.log(`User response to the install prompt: ${outcome}`);
+          deferredPrompt = null;
+          installPrompt.style.display = "none";
+        }
+      });
+
+      dismissBtn.addEventListener("click", () => {
+        installPrompt.style.display = "none";
+      });
+
+      // App already installed
+      window.addEventListener("appinstalled", () => {
+        console.log("✅ PWA ilova o'rnatildi!");
+        installPrompt.style.display = "none";
+      });
+    </script>
+  </body>
+</html>

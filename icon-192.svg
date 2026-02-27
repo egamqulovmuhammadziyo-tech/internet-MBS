@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="192" height="192" fill="url(#bgGradient)" rx="40"/>
+  
+  <!-- Lightning bolt with glow -->
+  <g filter="url(#glow)">
+    <!-- Outer glow -->
+    <path d="M 96 20 L 130 80 L 90 80 L 110 160 L 60 100 L 100 100 Z" fill="none" stroke="#fff" stroke-width="8" opacity="0.3" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Main lightning bolt -->
+    <path d="M 96 20 L 130 80 L 90 80 L 110 160 L 60 100 L 100 100 Z" fill="#FFD700" stroke="#FFA500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    
+    <!-- Lightning highlight -->
+    <path d="M 100 40 L 120 70 L 85 75 L 95 130" fill="none" stroke="#FFFF00" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Speed indicator lines -->
+  <g opacity="0.9">
+    <line x1="30" y1="50" x2="50" y2="40" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <line x1="25" y1="80" x2="48" y2="75" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <line x1="140" y1="50" x2="160" y2="40" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <line x1="145" y1="80" x2="145" y2="100" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
